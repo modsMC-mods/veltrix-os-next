@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QInputDia
 
 from veltrix.apps import animated_shell
 from veltrix.apps.animated_shell import AnimatedVELTRIX, CursorGlow, LoginWindow
+from veltrix.apps.studio_tools import StudioTools
 
 
 class AmbientWallpaper(CursorGlow):
@@ -54,18 +55,23 @@ class StudioDesktop(AnimatedVELTRIX):
             super().__init__(username)
         finally:
             animated_shell.CursorGlow = original_wallpaper
-
         self.setWindowTitle(f"VELTRIX Studio • {username}")
+        self._studio_tools_window = None
         self._install_studio_controls()
 
     def _install_studio_controls(self):
         taskbar = self.findChild(QFrame, "taskbar")
         if taskbar and taskbar.layout():
-            ask = QPushButton("✦  Zapytaj VELTRIX")
-            ask.setToolTip("Napisz, co chcesz otworzyć lub zmienić")
+            tools = QPushButton("✦  Studio")
+            tools.setToolTip("Kalendarz, timer, schowek, system i ZIP")
+            tools.setStyleSheet("QPushButton { background:#1b2832; border:1px solid #44ddff; color:#d5f8ff; font-weight:800; }")
+            tools.clicked.connect(self.open_studio_tools)
+            taskbar.layout().insertWidget(2, tools)
+            ask = QPushButton("✧  Zapytaj")
+            ask.setToolTip("Napisz zwykłym językiem, co chcesz otworzyć")
             ask.setStyleSheet("QPushButton { background:#1b2832; border:1px solid #a6ff00; color:#d5ff91; font-weight:800; }")
             ask.clicked.connect(self.open_action_palette)
-            taskbar.layout().insertWidget(2, ask)
+            taskbar.layout().insertWidget(3, ask)
 
         for panel in self.canvas.findChildren(QFrame, "glass"):
             layout = panel.layout()
@@ -79,6 +85,14 @@ class StudioDesktop(AnimatedVELTRIX):
                 self._activity_label.setWordWrap(True)
                 layout.addWidget(self._activity_label)
                 break
+
+    def open_studio_tools(self):
+        if self._studio_tools_window is None:
+            self._studio_tools_window = StudioTools(self)
+            self._studio_tools_window.destroyed.connect(lambda: setattr(self, "_studio_tools_window", None))
+        self._studio_tools_window.show()
+        self._studio_tools_window.raise_()
+        self._studio_tools_window.activateWindow()
 
     def open_action_palette(self):
         text, accepted = QInputDialog.getText(
@@ -99,6 +113,7 @@ class StudioDesktop(AnimatedVELTRIX):
             (("gaming", "gry", "steam"), self.open_gaming, "Otwieram Gaming Hub."),
             (("ustawien", "settings", "personaliz"), self.open_settings, "Otwieram Ustawienia."),
             (("komputer", "system", "specyfikac"), self.show_system, "Pokazuję informacje o komputerze."),
+            (("studio", "timer", "kalendarz", "przypomnien", "schowek", "zip"), self.open_studio_tools, "Otwieram Centrum narzędzi Studio."),
         )
         if any(word in query for word in ("jasny motyw", "motyw jasny", "light theme")):
             self.set_theme(True)
@@ -113,7 +128,7 @@ class StudioDesktop(AnimatedVELTRIX):
                 callback()
                 self._report_action(result)
                 return
-        self._report_action("Nie rozpoznaję tej akcji. Mogę otwierać Terminal, Eksplorator, przeglądarkę, Gaming Hub i Ustawienia, pokazać komputer lub zmienić motyw.")
+        self._report_action("Nie rozpoznaję tej akcji. Mogę otwierać Terminal, Eksplorator, przeglądarkę, Gaming Hub i Studio, pokazać komputer lub zmienić motyw.")
 
     def _report_action(self, message):
         if hasattr(self, "_activity_label"):
