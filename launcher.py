@@ -30,7 +30,7 @@ def launch_worker():
                 raise RuntimeError("Instalowanie zależności nie powiodło się. Szczegóły są w logu.")
             log.write("\n--- VELTRIX Desktop ---\n")
             log.flush()
-            process = subprocess.Popen([str(python), "-m", "veltrix.apps.animated_shell"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+            process = subprocess.Popen([str(python), "-m", "veltrix.apps.studio"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
             try:
                 process.wait(timeout=3)
             except subprocess.TimeoutExpired:

@@ -7,7 +7,7 @@ if not exist .venv\Scripts\python.exe (
 )
 .venv\Scripts\python.exe -m pip install --disable-pip-version-check -r requirements.txt
 if errorlevel 1 goto failed
-.venv\Scripts\python.exe -m veltrix.apps.animated_shell
+.venv\Scripts\python.exe -m veltrix.apps.studio
 if errorlevel 1 goto failed
 exit /b 0
 :failed
