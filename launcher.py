@@ -30,15 +30,15 @@ def launch_worker():
                 raise RuntimeError("Instalowanie zależności nie powiodło się. Szczegóły są w logu.")
             log.write("\n--- VELTRIX Desktop ---\n")
             log.flush()
-            process = subprocess.Popen([str(python), "-m", "veltrix.apps.desktop_plus"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+            process = subprocess.Popen([str(python), "-m", "veltrix.apps.animated_shell"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
             try:
-                code = process.wait(timeout=3)
+                process.wait(timeout=3)
             except subprocess.TimeoutExpired:
                 window.after(0, lambda: status.config(text="Pulpit uruchomiony. Możesz zamknąć to okno."))
                 window.after(0, lambda: start_button.config(state="normal", text="URUCHOM PONOWNIE"))
                 return
-            if code:
-                raise RuntimeError(f"Pulpit zakończył działanie z kodem {code}. Sprawdź log.")
+            if process.returncode:
+                raise RuntimeError(f"Pulpit zakończył działanie z kodem {process.returncode}. Sprawdź log.")
         window.after(0, lambda: status.config(text="Sesja VELTRIX została zamknięta."))
     except Exception as error:
         window.after(0, lambda e=str(error): show_error(e))
